@@ -13,9 +13,10 @@ Ilio, a young apprentice lamplighter, and Pip, a very talkative firefly, set out
 | Move | Arrows / WASD | Joystick |
 | Attack, talk, open (A) | Space / J / Z | A |
 | Spin attack | Hold A and release | Hold A |
+| 3-hit combo (finisher thrust) | Press A three times | Tap A three times |
 | Use item (B) | K / X | B |
 | Switch item | Q / C | ⟳ |
-| Jump (feather boots) | Shift / L / V | ⤒ |
+| Dodge roll / jump (with feather boots) | Shift / L / V | » / ⤒ |
 | Ask Pip for a hint | P / H | ✦ |
 | Menu | Esc / M / Tab | ☰ |
 
@@ -49,6 +50,7 @@ Every push to `main` rebuilds the game and publishes it to the `gh-pages` branch
 | `src/core.js` | Constants, procedural audio and music, input, save |
 | `src/world.js` | Room loading, collisions, tile rendering |
 | `src/paint.js` | Watercolor post-processing, paper, foliage, shadows, clouds |
+| `src/depth.js` | Ambient occlusion, parallax pits, water reflections, light shafts, foreground layer, breakable pots |
 | `src/entities.js` | Enemies, bosses, pickups, character renderer |
 | `src/expansion.js` | Glass Greenhouse enemies, Bramble Queen boss, expansion pickups |
 | `src/npc.js` | NPC dialogue, Pip hints, shop |
