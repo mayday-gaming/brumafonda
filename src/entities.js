@@ -23,8 +23,8 @@ function mkPlayer(x,y){ return {x,y,vx:0,vy:0,face:'d',fx:0,fy:1,walk:0,swing:0,
 
 // ---------- danni ----------
 function hurtPlayer(dmg,fx,fy){
- if(P.inv>0||mode!=='play'||P.falling>0) return;
- S.hp-=dmg; P.inv=1.1; P.dmgTaken=true; P.sqk=0.18; AU.sfx('hurt'); shake=7; hitstop=0.06;
+ if(P.inv>0||mode!=='play'||P.falling>0||P.roll>0) return;
+ S.hp-=dmg; P.inv=1.1; P.dmgTaken=true; P.sqk=0.18; P.flash=0.22; camPunch(1.035); AU.sfx('hurt'); shake=7; hitstop=0.06;
  const a=Math.atan2(P.y-fy,P.x-fx); P.kbx=Math.cos(a)*260; P.kby=Math.sin(a)*260;
  burst(P.x,P.y-12,['#ff6b6b','#ffd1d1'],10,120,3);
  if(S.hp<=0){ S.hp=0; mode='dead'; deadT=0; S.stats.deaths++; AU.sfx('fall'); }
@@ -33,14 +33,14 @@ function hitEnemy(e,dmg,src){
  if(e.dead||e.inv>0) return false;
  const d=EDEF[e.kind];
  if(d.onHit){ const r=d.onHit(e,dmg,src); if(r==='block'){ if(e.lastClang!==src.id){ e.lastClang=src.id; AU.sfx('clang'); burst((e.x+src.x)/2,(e.y+src.y)/2-10,['#fff','#ffe08a'],8,140,2,'spark'); if(src.type==='sword'||src.type==='spin'){ const a=Math.atan2(P.y-e.y,P.x-e.x); P.kbx=Math.cos(a)*170; P.kby=Math.sin(a)*170; } } return false; } if(r==='ignore') return false; if(typeof r==='number') dmg=r; }
- e.hp-=dmg; e.inv=d.invT||0.3; AU.sfx('hit'); hitstop=Math.max(hitstop,0.05); shake=Math.max(shake,e.boss?5:2);
+ e.hp-=dmg; e.inv=d.invT||0.3; e.flash=0.14; e.hitsq=0.32; camPunch(e.boss?1.03:1.012); AU.sfx('hit'); hitstop=Math.max(hitstop,0.05); shake=Math.max(shake,e.boss?5:2);
  if(!e.boss&&!d.noKb){ const a=Math.atan2(e.y-src.y,e.x-src.x); e.kbx=Math.cos(a)*230; e.kby=Math.sin(a)*230; }
  burst(e.x,e.y-10-e.z,['#fff',d.col||'#ffd27a'],8,130,2.5); addPart({x:e.x,y:e.y-10-e.z,vx:0,vy:0,life:0.6,col:d.col||'#ffd27a',size:9,type:'splat'});
  if(e.hp<=0) killEnemy(e);
  return true;
 }
 function killEnemy(e){
- const d=EDEF[e.kind]; e.dead=true; AU.sfx('kill'); S.stats.kills++;
+ const d=EDEF[e.kind]; e.dead=true; AU.sfx('kill'); camPunch(1.02); S.stats.kills++;
  burst(e.x,e.y-10,[d.col||'#c8a0ff','#ffffff','#5b4a6b'],22,170,3.5);
  for(let i=0;i<8;i++) addPart({x:e.x+rand(-8,8),y:e.y-8,vx:rand(-20,20),vy:rand(-40,-10),life:1,col:'rgba(200,190,220,.5)',size:rand(5,9),type:'smoke'});
  for(let i=0;i<4;i++) addPart({x:e.x+rand(-12,12),y:e.y-8+rand(-10,6),vx:0,vy:0,life:rand(0.8,1.3),col:d.col||'#c8a0ff',size:rand(7,13),type:'splat'});
@@ -286,7 +286,7 @@ const EDEF={
  flame:{r:12,draw(g,e){ drawFlameIcon(g,e.x,e.y-16+Math.sin(e.t*2.5)*3,e.fi,1.4,e.t); if(Math.random()<0.2) addPart({x:e.x+rand(-6,6),y:e.y-24,vx:0,vy:-30,life:0.6,col:['#8dff7a','#5fe0ff','#fff1a0'][e.fi],size:2,type:'ember'}); } },
  portal:{r:14,draw(g,e){ g.save(); g.translate(e.x,e.y-10); for(let i=0;i<3;i++){ g.strokeStyle=`rgba(${180+i*30},${200+i*20},255,${0.7-i*0.2})`; g.lineWidth=3; g.beginPath(); g.ellipse(0,0,16-i*4,9-i*2,0,e.t*(2+i)+i,e.t*(2+i)+i+4.2); g.stroke(); } g.fillStyle='rgba(220,240,255,.35)'; ell(g,0,0,12,6); g.fill(); g.restore(); if(Math.random()<0.2) addPart({x:e.x+rand(-12,12),y:e.y-8,vx:0,vy:-30,life:0.8,col:'#cfe8ff',size:2,type:'spark'}); } },
  npc:{r:12,init(e){ e.look=NPC[e.id].look; e.face='d'; }, update(e,dt){ const d=dist(e.x,e.y,P.x,P.y); if(d<70) e.face=faceOf(P.x-e.x,P.y-e.y); else if(Math.random()<0.005) e.face=pick(['d','l','r']); },
-  draw(g,e){ drawPerson(g,e.x,e.y,e.look,e.face,e.t,false); if(dist(e.x,e.y,P.x,P.y)<52&&mode==='play'){ const by=e.y-60+Math.sin(T*4)*1.5; g.fillStyle='#fff'; g.strokeStyle=OL; g.lineWidth=1.3; rr(g,e.x-10,by-8,20,13,5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(e.x-3,by+5); g.lineTo(e.x,by+9); g.lineTo(e.x+3,by+5); g.fill(); for(let i=0;i<3;i++){ g.fillStyle='#3a2a4a'; circ(g,e.x-5+i*5,by-1.5+Math.sin(T*6+i)*1.2,1.4); g.fill(); } } } },
+  draw(g,e){ const talk=mode==='dialog'&&dlg&&dlg.cur&&dlg.cur.who&&NPC[e.id].name.startsWith(dlg.cur.who)&&dlg.ch<dlg.cur.text.length; if(talk){ const k=Math.sin(T*22); g.save(); g.translate(e.x,e.y); g.scale(1+k*0.02,1-k*0.035); g.translate(-e.x,-e.y); } drawPerson(g,e.x,e.y,e.look,e.face,e.t,false); if(talk) g.restore(); if(dist(e.x,e.y,P.x,P.y)<52&&mode==='play'){ const by=e.y-60+Math.sin(T*4)*1.5; g.fillStyle='#fff'; g.strokeStyle=OL; g.lineWidth=1.3; rr(g,e.x-10,by-8,20,13,5); g.fill(); g.stroke(); g.beginPath(); g.moveTo(e.x-3,by+5); g.lineTo(e.x,by+9); g.lineTo(e.x+3,by+5); g.fill(); for(let i=0;i<3;i++){ g.fillStyle='#3a2a4a'; circ(g,e.x-5+i*5,by-1.5+Math.sin(T*6+i)*1.2,1.4); g.fill(); } } } },
  cat:{r:9,init(e){ e.face='l'; e.sleep=0; }, update(e,dt){ if(Math.random()<0.004) e.face=e.face==='l'?'r':'l'; },
   draw(g,e){ const s=e.face==='l'?-1:1, br=Math.sin(e.t*2)*0.6; g.save(); g.translate(e.x,e.y); g.scale(s,1); g.fillStyle='rgba(0,0,0,.25)'; ell(g,0,0,10,3); g.fill();
    g.strokeStyle='#3a2f2a'; g.lineWidth=3; g.lineCap='round'; g.beginPath(); g.moveTo(-8,-6); g.quadraticCurveTo(-16,-10+Math.sin(e.t*3)*4,-12,-20); g.stroke(); g.lineCap='butt';
@@ -302,7 +302,7 @@ const EDEF={
 function spawnBoss(kind){
  const x=8*TS, y=kind==='muffa'?3.8*TS:kind==='anguilla'?5*TS:4*TS;
  const b=mkEnt(kind,x,y); ents.push(b); bossRef=b; P&&(P.dmgTaken=false);
- const d=EDEF[kind]; banner={text:d.name,sub:d.sub,t:3,boss:1}; AU.sfx('boss');
+ const d=EDEF[kind]; banner={text:d.name,sub:d.sub,t:3,boss:1}; AU.sfx('boss'); camPunch(1.08);
 }
 function bossDefeated(e){
  const fi={muffa:0,anguilla:1,gufo:2}[e.kind];
@@ -343,7 +343,7 @@ function gainPiece(){ S.pieces++; AU.sfx('item'); P.hold='piece'; const n=S.piec
  else say([`Frammento di Cuore! (${n}/4)`, 'Raccogline quattro per ottenere un cuore intero.'],()=>P.hold=null); }
 function gainPage(i){ if(!S.pages.includes(i)) S.pages.push(i); AU.sfx('secret'); if(S.pages.length>=6) award('biblio');
  say([{paper:true,text:`Diario di Orsola — pagina ${i+1}\n\n${PAGES[i]}`}, `Pagine del diario: ${S.pages.length}/6.`]); }
-function giveItem(name){ S.items[name]=true; if(name!=='pertica'&&name!=='stivali') S.sel=name; if(name==='stivali') document.body.classList.add('canjump'); AU.sfx('item'); P.hold=name;
+function giveItem(name){ S.items[name]=true; if(name!=='pertica'&&name!=='stivali') S.sel=name; if(name==='stivali'){ document.body.classList.add('canjump'); const bj=document.getElementById('bJ'); if(bj) bj.textContent='⤒'; } AU.sfx('item'); P.hold=name;
  const tips={pertica:'Premi A (Spazio/J) per colpire. Tieni premuto e rilascia per il fendente rotante.',lanterna:'Equipaggiata nello slot B (tasto K). Prova sui rovi e sulle torce spente!',rampino:'Usalo con B (tasto K): mira a un anello dall\'altra parte del baratro.',campana:'Suonala con B (tasto K). Cambia oggetto con il pulsante ⟳ (tasto Q).',stivali:'Si usano da soli: salta con Maiusc (o L) oppure con il pulsante verde ⤒. Prendi la rincorsa vicino al bordo della buca!'};
  say([`Hai ottenuto: ${ITEMS[name].name}!`, ITEMS[name].desc, tips[name]],()=>{P.hold=null; save();}); }
 function award(id){ if(S.trophies[id]) return; S.trophies[id]=1; const t=TROPHIES.find(x=>x[0]===id); if(!t) return; toast(`🏆 Trofeo: ${t[1]}`); AU.sfx('secret'); save(); }

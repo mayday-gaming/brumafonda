@@ -103,6 +103,8 @@ const AU={ctx:null,m:null,mus:null,muted:false,cur:null,step:0,next:0,pat:{},
    case 'meow': T.tone(700,0.35,'triangle',0.08,0.6); T.tone(900,0.2,'sine',0.04,0.7,0.05); break;
    case 'warp': T.tone(200,0.8,'sine',0.1,4); T.noise(0.8,0.1,800,0,'bandpass',4); break;
    case 'menu': T.tone(660,0.06,'triangle',0.06); break;
+   case 'roll': T.noise(0.22,0.16,1200,0,'bandpass',0.4); break;
+   case 'combo': T.noise(0.18,0.22,2200,0,'bandpass',2.5); T.tone(520,0.18,'triangle',0.05,1.8); break;
    case 'jump': T.tone(420,0.14,'triangle',0.07,1.8); T.noise(0.08,0.06,3000,0,'highpass'); break;
    case 'land': T.noise(0.1,0.12,400,0,'lowpass'); break;
    case 'wave': T.tone(70,0.6,'sawtooth',0.12,0.6); T.noise(0.5,0.18,300,0,'lowpass',0.5); break;
