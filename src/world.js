@@ -8,7 +8,7 @@ const THEME={
  fn:{floor:'#2b2134',floor2:'#33283d',wall:'#15101c',wallTop:'#4d3b60',acc:'#c59bff',moss:'#3e2f4c'}
 };
 const ENT_CHARS='123456789nfcj$kabQi';
-const SOLID='THRWBVFL#XYDZCsgOlmu';
+const SOLID='THRWBVFL#XYDZCsgOlmuv';
 let room=null;
 function gk(t,x,y){ return room.key+'|'+t+'|'+x+','+y; }
 
@@ -37,6 +37,7 @@ function loadRoom(key){
   if(!S.got[room.bossKey]) spawnBoss(def.boss);
   else if(def.exit) ents.push(mkEnt('portal',8*TS,5.5*TS,{to:def.exit}));
  }
+ placePots();
  S.visited[key]=1;
 }
 function spawnFromChar(c,x,y,cnt){
@@ -202,7 +203,9 @@ function drawStaticTile(g,c,tx,ty){
  if(c==='#'||(c==='Z'&&room.w!=='ow')){ const below=tileAt(tx,ty+1); const face=below!==null&&below!=='#'&&below!=='Z';
    g.fillStyle=th.wallTop; g.fillRect(x,y,TS,TS); g.fillStyle=th.wall; g.fillRect(x+1,y+1,TS-2,TS-2);
    g.strokeStyle='rgba(255,255,255,.07)'; g.lineWidth=1; for(let r=0;r<4;r++){ g.beginPath(); g.moveTo(x,y+r*8+0.5); g.lineTo(x+TS,y+r*8+0.5); g.stroke(); const o=(r%2)*8; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(x+o+k*16+0.5,y+r*8); g.lineTo(x+o+k*16+0.5,y+r*8+8); g.stroke(); } }
-   if(face){ g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(x,y+TS-9,TS,9); g.fillStyle=th.wallTop; g.globalAlpha=0.35; g.fillRect(x,y+TS-10,TS,1.5); g.globalAlpha=1; }
+   if(face){ const fh=15, fy=y+TS-fh; const gr=g.createLinearGradient(0,fy,0,y+TS); gr.addColorStop(0,'rgba(0,0,0,.18)'); gr.addColorStop(1,'rgba(0,0,0,.55)'); g.fillStyle=gr; g.fillRect(x,fy,TS,fh);
+     g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=1; for(let r=0;r<2;r++){ g.beginPath(); g.moveTo(x,fy+r*7.5+0.5); g.lineTo(x+TS,fy+r*7.5+0.5); g.stroke(); const o=(r%2)*8+(tx%2)*4; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(x+o+k*12+0.5,fy+r*7.5); g.lineTo(x+o+k*12+0.5,fy+r*7.5+7.5); g.stroke(); } }
+     g.fillStyle=th.wallTop; g.globalAlpha=0.75; g.fillRect(x,fy-1.5,TS,2); g.globalAlpha=1; g.fillStyle='rgba(255,255,255,.08)'; g.fillRect(x,y,TS,3); }
    if(c==='Z'){ drawCracks(g,x,y,'#d9ecff'); }
    return; }
  if(c==='O'&&[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>tileAt(tx+a,ty+b)==='W').length>=2) drawWaterBase(g,x,y); else drawGround(g,baseFor(c),x,y,tx,ty);
@@ -244,12 +247,14 @@ function drawWaterBase(g,x,y){ const d2=room.w==='d2'; g.fillStyle=d2?'#1f5f73':
 function buildCache(){
  if(!room.cache){ room.cache=document.createElement('canvas'); room.cache.width=VW*2; room.cache.height=VH*2; }
  const g=room.cache.getContext('2d'); g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,VW,VH);
- const dyn='LXYDJpCM[]l';
+ const dyn='LXYDJpCM[]lv';
  for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CW;tx++){ const c=room.grid[ty][tx]; if(dyn.includes(c)) drawGround(g, c==='L'?'P':baseFor(c), tx*TS,ty*TS,tx,ty); }
  // prima terreno, poi oggetti alti (alberi sovrapposti dall'alto verso il basso)
  for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CW;tx++){ const c=room.grid[ty][tx]; if(!dyn.includes(c)&&c!=='T') drawStaticTile(g,c,tx,ty); }
  for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CW;tx++){ const c=room.grid[ty][tx]; if(c==='T') drawStaticTile(g,c,tx,ty); }
+ applyAO(g);
  watercolorize(room.cache,room.key);
+ room.hasWater=room.grid.some(r=>r.includes('W'));
  room.trees=[]; for(let ty=0;ty<CH;ty++) for(let tx=0;tx<CW;tx++) if(room.grid[ty][tx]==='T') room.trees.push([tx,ty]);
  room.dirty=false;
 }
@@ -279,6 +284,7 @@ function drawDynTiles(g){
    case '[': case ']': { const up=(c==='['&&room.crystal===0)||(c===']'&&room.crystal===1); const col=c==='['?['#ff9a3c','#ffd08a','#a3501a']:['#3c8cff','#9cc8ff','#1a3f8a'];
      if(up){ g.fillStyle='rgba(0,0,0,.3)'; g.fillRect(x+2,y+24,TS-4,6); g.fillStyle=col[2]; rr(g,x+2,y+6,TS-4,TS-6,4); g.fill(); g.fillStyle=col[0]; rr(g,x+2,y+2,TS-4,TS-10,4); g.fill(); g.fillStyle=col[1]; g.globalAlpha=0.8; g.beginPath(); g.moveTo(x+6,y+6); g.lineTo(x+12,y+6); g.lineTo(x+6,y+14); g.fill(); g.globalAlpha=1; }
      else { g.strokeStyle=col[0]; g.globalAlpha=0.6; g.lineWidth=2; rr(g,x+4,y+4,TS-8,TS-8,4); g.stroke(); g.globalAlpha=1; } break; }
+   case 'v': drawPot(g,x,y,tx,ty); break;
    case 'l': { const lit=lampLit(tx,ty); g.fillStyle='rgba(0,0,0,.3)'; ell(g,x+16,y+28,6,2.5); g.fill(); g.fillStyle='#3a3540'; g.fillRect(x+14,y+2,4,26); g.fillRect(x+11,y+26,10,3); g.fillStyle='#2a2530'; rr(g,x+9,y-8,14,12,3); g.fill();
      g.fillStyle=lit?'#ffe9a0':'#4a4458'; rr(g,x+11,y-6,10,8,2); g.fill(); if(lit){ g.fillStyle='rgba(255,220,120,.25)'; circ(g,x+16,y-2,12); g.fill(); } break; }
   }
