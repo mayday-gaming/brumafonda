@@ -95,7 +95,7 @@ function pipHint(){
  const lines=['Pip: Il nostro obiettivo: '+curObjective().t+'.','Pip: '+h]; if(extra.length&&Math.random()<0.8) lines.push('Pip: '+pick(extra));
  return lines;
 }
-const PIP_IDLE=['Che bel posto per un lumino!','Ilio, hai mai pensato di tagliare TUTTI i cespugli? Così, per scienza.','Ho freddo alle ali. Scherzo, sono un lumino: sono sempre acceso.','Lo sapevi che le falene sono attratte dalla luce? Brrr.','Se ti perdi, premi ✦ e chiedi a me!','Le lapidi del cimitero dicono cose buffe. Lo so, le ho lette tutte. Due volte.'];
+const PIP_IDLE=['Lo sai che premendo A tre volte di fila fai una combo? Il terzo colpo è un affondo potentissimo!','Con Maiusc (o il pulsante ») fai una capriola: mentre rotoli nessuno può colpirti.','Che bel posto per un lumino!','Ilio, hai mai pensato di tagliare TUTTI i cespugli? Così, per scienza.','Ho freddo alle ali. Scherzo, sono un lumino: sono sempre acceso.','Lo sapevi che le falene sono attratte dalla luce? Brrr.','Se ti perdi, premi ✦ e chiedi a me!','Le lapidi del cimitero dicono cose buffe. Lo so, le ho lette tutte. Due volte.'];
 
 // ---------- negozio ----------
 const SHOP=[

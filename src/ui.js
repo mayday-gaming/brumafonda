@@ -6,7 +6,7 @@ function startGame(cont){
  AU.init(); S=cont&&loadSave()||newState(); if(!S.stats.frogseq) S.stats.frogseq=[];
  $('title').classList.add('hidden');
  P=mkPlayer(S.px,S.py); pip=null; room=null; parts=[]; floaters=[]; banner=null; bossRef=null;
- document.body.classList.toggle('canjump',!!S.items.stivali);
+ document.body.classList.toggle('canjump',!!S.items.stivali); document.getElementById('bJ').textContent=S.items.stivali?'⤒':'»';
  enterRoom(S.world+':'+S.rx+','+S.ry); mode='play';
  if(pendingKonami){ pendingKonami=false; S.konami=true; award('konami'); }
  if(!S.flags.intro&&!cont){ say(['C\'era una volta, in una valle avvolta dalla nebbia, un villaggio chiamato Brumafonda.',
@@ -15,7 +15,8 @@ function startGame(cont){
   'Ilio, giovane apprendista lampionaio, si sveglia di soprassalto.',
   'Pip: Ilio! Ilio! Svegliati! La nonna ti cerca, è qui fuori! Quella con il vestito viola!',
   'Pip: Guarda in basso a sinistra: lì c\'è sempre il nostro obiettivo. Una freccia dorata ti indica la strada, e una stellina il punto esatto.',
-  'Pip: Muoviti con le frecce (o il joystick) e parla con A. Se ti perdi, premi ✦ o il tasto P: ti dico io cosa fare!']); }
+  'Pip: Muoviti con le frecce (o il joystick) e parla con A. Se ti perdi, premi ✦ o il tasto P: ti dico io cosa fare!',
+  'Pip: E se un nemico ti punta, schiva con una capriola: Maiusc sulla tastiera o il pulsante » sul telefono.']); }
  else if(cont) banner={text:room.def.name,t:2.4};
 }
 $('btnNew').addEventListener('click',()=>{ if(loadSave()){ $('confirm').classList.remove('hidden'); return; } startGame(false); });
@@ -64,7 +65,7 @@ function renderMenu(){
  }
  if(menuTab==='trofei'){ h+='<div class="trophies">'; for(const [id,n,d] of TROPHIES){ const has=S.trophies[id]; h+=`<div class="tr ${has?'':'off'}"><b>${has?'🏆':'🔒'} ${esc(n)}</b><span>${esc(has?d:(id==='konami'||id==='gatto'?'???':d))}</span></div>`; } h+='</div>'; }
  if(menuTab==='opzioni'){
-  h+=`<h4>Comandi</h4><table class="keys"><tr><td>Muoversi</td><td>Frecce / WASD · joystick</td></tr><tr><td>A · Pertica, parla, apri</td><td>Spazio / J / Z</td></tr><tr><td>Fendente rotante</td><td>Tieni premuto A e rilascia</td></tr><tr><td>B · Oggetto</td><td>K / X</td></tr><tr><td>Cambia oggetto</td><td>Q / C · ⟳</td></tr><tr><td>Salta (con gli stivali)</td><td>Maiusc / L / V · ⤒</td></tr><tr><td>Chiedi a Pip</td><td>P / H · ✦</td></tr><tr><td>Menu</td><td>Esc / M · ☰</td></tr></table>`;
+  h+=`<h4>Comandi</h4><table class="keys"><tr><td>Muoversi</td><td>Frecce / WASD · joystick</td></tr><tr><td>A · Pertica, parla, apri</td><td>Spazio / J / Z</td></tr><tr><td>Fendente rotante</td><td>Tieni premuto A e rilascia</td></tr><tr><td>B · Oggetto</td><td>K / X</td></tr><tr><td>Cambia oggetto</td><td>Q / C · ⟳</td></tr><tr><td>Capriola (salto con gli stivali)</td><td>Maiusc / L / V · » ⤒</td></tr><tr><td>Combo</td><td>Premi A tre volte di fila</td></tr><tr><td>Chiedi a Pip</td><td>P / H · ✦</td></tr><tr><td>Menu</td><td>Esc / M · ☰</td></tr></table>`;
   h+=`<div class="row"><button class="btn" id="optMute">${AU.muted?'Attiva audio':'Disattiva audio'}</button><button class="btn" id="optGuide">${S.flags.noGuide?'Mostra guida':'Nascondi guida'}</button><button class="btn" id="optTitle">Torna al titolo</button></div><p class="hint">Il gioco si salva da solo a ogni cambio di stanza.</p>`;
  }
  box.innerHTML=h;
